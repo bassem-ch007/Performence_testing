@@ -1,0 +1,144 @@
+<?xml version='1.0' encoding='utf-8'?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="TP6 | Base de données Atelier (fiche TP7)">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="host" elementType="Argument">
+            <stringProp name="Argument.name">host</stringProp>
+            <stringProp name="Argument.value">postgres</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="port" elementType="Argument">
+            <stringProp name="Argument.name">port</stringProp>
+            <stringProp name="Argument.value">5432</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="DB_Name" elementType="Argument">
+            <stringProp name="Argument.name">DB_Name</stringProp>
+            <stringProp name="Argument.value">db_pool</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="users" elementType="Argument">
+            <stringProp name="Argument.name">users</stringProp>
+            <stringProp name="Argument.value">100</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="login" elementType="Argument">
+            <stringProp name="Argument.name">login</stringProp>
+            <stringProp name="Argument.value">${__groovy(System.getenv('POSTGRES_USER'))}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="secret" elementType="Argument">
+            <stringProp name="Argument.name">secret</stringProp>
+            <stringProp name="Argument.value">${__groovy(System.getenv('POSTGRES_PASSWORD'))}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
+      </elementProp>
+    </TestPlan>
+    <hashTree>
+      <JDBCDataSource testclass="JDBCDataSource" guiclass="TestBeanGUI" testname="JDBC Connection Configuration | db_pool" enabled="true">
+        <stringProp name="dataSource">db_pool</stringProp>
+        <stringProp name="poolMax">50</stringProp>
+        <stringProp name="timeout">10000</stringProp>
+        <stringProp name="trimInterval">60000</stringProp>
+        <boolProp name="autocommit">false</boolProp>
+        <stringProp name="transactionIsolation">DEFAULT</stringProp>
+        <boolProp name="preinit">false</boolProp>
+        <boolProp name="keepAlive">true</boolProp>
+        <stringProp name="connectionAge">5000</stringProp>
+        <stringProp name="checkQuery">SELECT 1</stringProp>
+        <stringProp name="dbUrl">jdbc:postgresql://${host}:${port}/${DB_Name}</stringProp>
+        <stringProp name="driver">org.postgresql.Driver</stringProp>
+        <stringProp name="username">${login}</stringProp>
+        <stringProp name="password">${secret}</stringProp>
+        <stringProp name="connectionProperties" />
+        <stringProp name="initQuery" />
+      </JDBCDataSource>
+      <hashTree />
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="100 utilisateurs | 30 minutes">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">-1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${users}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">60</stringProp>
+        <boolProp name="ThreadGroup.scheduler">true</boolProp>
+        <stringProp name="ThreadGroup.duration">1800</stringProp>
+        <stringProp name="ThreadGroup.delay">0</stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <CSVDataSet testclass="CSVDataSet" guiclass="TestBeanGUI" testname="Identifiants des produits" enabled="true">
+          <stringProp name="filename">${__P(ids,/lab/ids.csv)}</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="variableNames">product_id</stringProp>
+          <boolProp name="ignoreFirstLine">false</boolProp>
+          <stringProp name="delimiter">,</stringProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">true</boolProp>
+          <boolProp name="stopThread">false</boolProp>
+          <stringProp name="shareMode">shareMode.all</stringProp>
+        </CSVDataSet>
+        <hashTree />
+        <GaussianRandomTimer testclass="GaussianRandomTimer" guiclass="GaussianRandomTimerGui" testname="Pause gaussienne" enabled="true">
+          <stringProp name="ConstantTimer.delay">1000</stringProp>
+          <stringProp name="RandomTimer.range">200</stringProp>
+        </GaussianRandomTimer>
+        <hashTree />
+        <SwitchController testclass="SwitchController" guiclass="SwitchControllerGui" testname="Répartition 70 / 20 / 10" enabled="true">
+          <stringProp name="SwitchController.value">${__groovy(def n = java.util.concurrent.ThreadLocalRandom.current().nextInt(10); n &lt; 7 ? 0 : (n &lt; 9 ? 1 : 2))}</stringProp>
+        </SwitchController>
+        <hashTree>
+          <JDBCSampler testclass="JDBCSampler" guiclass="TestBeanGUI" testname="Lecture" enabled="true">
+            <stringProp name="dataSource">db_pool</stringProp>
+            <stringProp name="queryType">Prepared Select Statement</stringProp>
+            <stringProp name="query">SELECT nom, categorie, prix FROM atelier_tp6.produits WHERE id = ?</stringProp>
+            <stringProp name="queryArguments">${product_id}</stringProp>
+            <stringProp name="queryArgumentsTypes">INTEGER</stringProp>
+            <stringProp name="variableNames" />
+            <stringProp name="resultVariable" />
+            <stringProp name="queryTimeout">10</stringProp>
+            <stringProp name="resultSetHandler">Store as String</stringProp>
+          </JDBCSampler>
+          <hashTree />
+          <JDBCSampler testclass="JDBCSampler" guiclass="TestBeanGUI" testname="Insertion" enabled="true">
+            <stringProp name="dataSource">db_pool</stringProp>
+            <stringProp name="queryType">Prepared Update Statement</stringProp>
+            <stringProp name="query">INSERT INTO atelier_tp6.consultations (produit_id) VALUES (?)</stringProp>
+            <stringProp name="queryArguments">${product_id}</stringProp>
+            <stringProp name="queryArgumentsTypes">INTEGER</stringProp>
+            <stringProp name="variableNames" />
+            <stringProp name="resultVariable" />
+            <stringProp name="queryTimeout">10</stringProp>
+            <stringProp name="resultSetHandler">Store as String</stringProp>
+          </JDBCSampler>
+          <hashTree />
+          <JDBCSampler testclass="JDBCSampler" guiclass="TestBeanGUI" testname="Analyse" enabled="true">
+            <stringProp name="dataSource">db_pool</stringProp>
+            <stringProp name="queryType">Prepared Select Statement</stringProp>
+            <stringProp name="query">SELECT categorie, COUNT(*), AVG(prix), MAX(prix) FROM atelier_tp6.produits WHERE prix &gt;= (? % 100) GROUP BY categorie ORDER BY AVG(prix) DESC</stringProp>
+            <stringProp name="queryArguments">${product_id}</stringProp>
+            <stringProp name="queryArgumentsTypes">INTEGER</stringProp>
+            <stringProp name="variableNames" />
+            <stringProp name="resultVariable" />
+            <stringProp name="queryTimeout">10</stringProp>
+            <stringProp name="resultSetHandler">Store as String</stringProp>
+          </JDBCSampler>
+          <hashTree />
+        </hashTree>
+        <ResultCollector testclass="ResultCollector" guiclass="SummaryReport" testname="Summary Report" enabled="false">
+          <boolProp name="ResultCollector.error_logging">false</boolProp>
+          <stringProp name="filename" />
+        </ResultCollector>
+        <hashTree />
+        <ResultCollector testclass="ResultCollector" guiclass="ViewResultsFullVisualizer" testname="View Results Tree" enabled="false">
+          <boolProp name="ResultCollector.error_logging">false</boolProp>
+          <stringProp name="filename" />
+        </ResultCollector>
+        <hashTree />
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
