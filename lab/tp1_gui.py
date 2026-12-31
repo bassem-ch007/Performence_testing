@@ -10,7 +10,7 @@ import threading
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from tp1 import DC, ROOT, monitor, output, products
+from tp1 import STATS_FORMAT, DC, ROOT, monitor, output, products
 
 
 def windows(path):
@@ -95,7 +95,7 @@ def main():
               compose=output(*DC,"version"))
     print("Save screenshots here before closing JMeter:",windows(folder),flush=True)
     subprocess.Popen(["explorer.exe",windows(folder)])
-    proc=subprocess.Popen(["docker","stats","--format","{{json .}}",*ids],
+    proc=subprocess.Popen(["docker","stats","--format",STATS_FORMAT,*ids],
                           stdout=subprocess.PIPE,text=True)
     worker=threading.Thread(target=monitor,args=(proc,folder/"resources.csv"))
     worker.start()

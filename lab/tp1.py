@@ -30,25 +30,27 @@ def products():
                              "http://localhost:8082/api/v1/products"))
 
 
+STATS_FORMAT = "STAT|{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.BlockIO}}|"
+
+
 def monitor(proc, path):
     with path.open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["timestamp_ms", "container", "cpu_percent", "memory", "block_io"])
         count = skipped = 0
         for line in proc.stdout:
-            # Docker can prefix a refresh with terminal clear/cursor codes.
-            try:
-                item = json.loads(line[line.index("{"):])
-                if not isinstance(item, dict) or not all(
-                    isinstance(item.get(k), str) for k in ("Name","CPUPerc","MemUsage","BlockIO")
-                ):
-                    raise ValueError
-            except ValueError:
-                skipped += 1
+            # Ignore terminal refresh sequences around each delimited record.
+            if "STAT|" not in line:
                 continue
+            fields = line.partition("STAT|")[2].split("|")
+            if len(fields) < 5 or not fields[1].strip().endswith("%"):
+                skipped += 1
+                if skipped == 1:
+                    print("Unexpected Docker stats record:", repr(line[:180]), file=sys.stderr)
+                continue
+            name, cpu, memory, io = fields[:4]
             count += 1
-            writer.writerow([int(time.time()*1000), item["Name"], item["CPUPerc"].rstrip("%"),
-                             item["MemUsage"], item["BlockIO"]])
+            writer.writerow([int(time.time()*1000), name, cpu.strip().rstrip("%"), memory, io])
             f.flush()
         print(f"Docker stats: {count} samples, {skipped} skipped")
         if not count:
@@ -123,7 +125,7 @@ def main():
     ids = output(*DC, "ps", "-q", "product-service", "postgres").split()
     if len(ids) != 2:
         sys.exit("Check product-service and postgres.")
-    proc = subprocess.Popen(["docker","stats","--format","{{json .}}",*ids],
+    proc = subprocess.Popen(["docker","stats","--format",STATS_FORMAT,*ids],
                             stdout=subprocess.PIPE, text=True)
     worker = threading.Thread(target=monitor,args=(proc,folder/"resources.csv"))
     worker.start()

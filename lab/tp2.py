@@ -11,7 +11,7 @@ import threading
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from tp1 import DC, ROOT, monitor, output
+from tp1 import STATS_FORMAT, DC, ROOT, monitor, output
 
 PLAN = ROOT / "lab/plans/tp2.jmx"
 PM = [*DC, "--profile", "perfmon"]
@@ -89,7 +89,7 @@ def main():
     # JMeter runs in /lab. Docker Compose still resolves the project at the repo root.
     config=configure(folder,agent)
     print(config,flush=True)
-    proc=subprocess.Popen(["docker","stats","--format","{{json .}}",*ids],
+    proc=subprocess.Popen(["docker","stats","--format",STATS_FORMAT,*ids],
                           stdout=subprocess.PIPE,text=True)
     worker=threading.Thread(target=monitor,args=(proc,folder/"resources.csv"))
     worker.start()

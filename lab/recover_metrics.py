@@ -1,4 +1,4 @@
-"""Copy a TP1 archive and add original Prometheus samples around the JTL interval."""
+"""Copy a TP1 or TP2 archive and add original Prometheus samples around the JTL interval."""
 import csv
 import io
 import json
@@ -16,7 +16,12 @@ QUERIES = {
 
 def recover(src):
     with ZipFile(src) as z:
-        rows = list(csv.DictReader(io.StringIO(z.read("results.jtl").decode("utf-8-sig"))))
+        jtl = next((name for name in ("requests.jtl", "results.jtl") if name in z.namelist()), None)
+        if not jtl:
+            sys.exit("No JTL in this archive. Select the completed run.")
+        rows = list(csv.DictReader(io.StringIO(z.read(jtl).decode("utf-8-sig"))))
+        if not rows:
+            sys.exit("Empty JTL. Select the completed run.")
         start = min(int(r["timeStamp"]) for r in rows)
         end = max(int(r["timeStamp"]) + int(r["elapsed"]) for r in rows)
         data = {"start_ms":start, "end_ms":end, "padding_seconds":20}
@@ -42,5 +47,5 @@ def recover(src):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("Usage: python3 lab/recover_metrics.py lab/results/tp1-....zip")
+        sys.exit("Usage: python3 lab/recover_metrics.py lab/results/RUN.zip")
     recover(Path(sys.argv[1]))
