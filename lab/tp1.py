@@ -34,11 +34,25 @@ def monitor(proc, path):
     with path.open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["timestamp_ms", "container", "cpu_percent", "memory", "block_io"])
+        count = skipped = 0
         for line in proc.stdout:
-            item = json.loads(line)
+            # Docker can prefix a refresh with terminal clear/cursor codes.
+            try:
+                item = json.loads(line[line.index("{"):])
+                if not isinstance(item, dict) or not all(
+                    isinstance(item.get(k), str) for k in ("Name","CPUPerc","MemUsage","BlockIO")
+                ):
+                    raise ValueError
+            except ValueError:
+                skipped += 1
+                continue
+            count += 1
             writer.writerow([int(time.time()*1000), item["Name"], item["CPUPerc"].rstrip("%"),
                              item["MemUsage"], item["BlockIO"]])
             f.flush()
+        print(f"Docker stats: {count} samples, {skipped} skipped")
+        if not count:
+            print("No Docker samples. Try lab/recover_metrics.py on the ZIP.", file=sys.stderr)
 
 
 def summarize(folder, before, after):
