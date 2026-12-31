@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+<hashTree>
+<TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="TP1 | Charge du catalogue Atelier">
+  <elementProp name="TestPlan.user_defined_variables" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+</TestPlan>
+<hashTree>
+<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="20 utilisateurs · 5 parcours">
+  <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+  <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">
+    <stringProp name="LoopController.loops">5</stringProp>
+  </elementProp>
+  <stringProp name="ThreadGroup.num_threads">20</stringProp>
+  <stringProp name="ThreadGroup.ramp_time">10</stringProp>
+</ThreadGroup>
+<hashTree>
+
+<ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="API interne du catalogue">
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTPSampler.domain">product-service</stringProp>
+  <stringProp name="HTTPSampler.port">8082</stringProp>
+  <stringProp name="HTTPSampler.protocol">http</stringProp>
+  <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">10000</stringProp>
+</ConfigTestElement><hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="01 Catalogue">
+  <stringProp name="HTTPSampler.path">/api/v1/products</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+</HTTPSamplerProxy>
+<hashTree>
+  <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+    <collectionProp name="Asserion.test_strings"><stringProp name="expected">200</stringProp></collectionProp>
+    <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+    <intProp name="Assertion.test_type">8</intProp>
+    <boolProp name="Assertion.assume_success">false</boolProp>
+  </ResponseAssertion><hashTree/>
+</hashTree>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="02 Fiche produit">
+  <stringProp name="HTTPSampler.path">/api/v1/products/${__P(productId,1)}</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+</HTTPSamplerProxy>
+<hashTree>
+  <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+    <collectionProp name="Asserion.test_strings"><stringProp name="expected">200</stringProp></collectionProp>
+    <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+    <intProp name="Assertion.test_type">8</intProp>
+    <boolProp name="Assertion.assume_success">false</boolProp>
+  </ResponseAssertion><hashTree/>
+</hashTree>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="03 Création">
+  <stringProp name="HTTPSampler.path">/api/v1/products</stringProp>
+  <stringProp name="HTTPSampler.method">POST</stringProp>
+  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+  <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+    <collectionProp name="Arguments.arguments">
+      <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.value">{"name":"TP1-${__UUID()}","category":"Bureau","price":89.90,"stockQuantity":50}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+      </elementProp>
+    </collectionProp>
+  </elementProp>
+</HTTPSamplerProxy>
+<hashTree>
+  <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Corps JSON">
+    <collectionProp name="HeaderManager.headers">
+      <elementProp name="" elementType="Header">
+        <stringProp name="Header.name">Content-Type</stringProp>
+        <stringProp name="Header.value">application/json</stringProp>
+      </elementProp>
+    </collectionProp>
+  </HeaderManager><hashTree/>
+  <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 201">
+    <collectionProp name="Asserion.test_strings"><stringProp name="expected">201</stringProp></collectionProp>
+    <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+    <intProp name="Assertion.test_type">8</intProp>
+    <boolProp name="Assertion.assume_success">false</boolProp>
+  </ResponseAssertion><hashTree/>
+</hashTree>
+<ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Synthèse (GUI)" enabled="false"><boolProp name="ResultCollector.error_logging">false</boolProp><stringProp name="filename"></stringProp></ResultCollector><hashTree/>
+<ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="Arbre des résultats (GUI)" enabled="false"><boolProp name="ResultCollector.error_logging">false</boolProp><stringProp name="filename"></stringProp></ResultCollector><hashTree/>
+</hashTree></hashTree></hashTree></jmeterTestPlan>
