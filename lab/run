@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ ! -f .env ]]; then cp .env.example .env; fi
+export COMPOSE_PROFILES=microservices
+dc() { docker compose "$@"; }
+case ${1:-help} in
+  up)
+    dc config --quiet
+    dc up -d --build --wait
+    dc run --rm seed
+    dc build jmeter
+    bash lab/run smoke
+    ;;
+  browser) dc run --rm --build browser ;;
+  seed) dc run --rm seed ;;
+  perfmon) dc --profile perfmon up -d --build perfmon ;;
+  smoke|test)
+    plan=plans/smoke.jmx
+    if [[ $1 == test ]]; then plan="plans/${2:?Supply a .jmx filename}"; shift; fi
+    shift
+    [[ -f lab/$plan ]] || { echo "Missing lab/$plan"; exit 1; }
+    out="results/$(basename "$plan" .jmx)-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+    mkdir -p "lab/$out"
+    git rev-parse HEAD > "lab/$out/commit.txt"
+    dc ps > "lab/$out/services.txt"
+    echo "Results in lab/$out"
+    dc run --rm --user "$(id -u):$(id -g)" jmeter -n -t "$plan" -l "$out/results.jtl" -j "$out/jmeter.log" -e -o "$out/html" "$@"
+    if [[ $plan == plans/smoke.jmx ]]; then
+      awk -F, 'NR>1 && $8!="true" {bad=1} END {exit (bad || NR!=5)}' "lab/$out/results.jtl" || { echo "Smoke failed. Check results.jtl"; exit 1; }
+      echo "Smoke passed. Open http://localhost:8080"
+    fi ;;
+  stop) dc --profile perfmon stop ;;
+  *) echo 'bash lab/run up | browser | seed | smoke | perfmon | test NAME.jmx [-Jkey=value] | stop'; exit 1 ;;
+esac

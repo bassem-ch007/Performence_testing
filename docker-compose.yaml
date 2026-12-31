@@ -44,6 +44,55 @@ x-app-logging: &app-logging
     env: ARCHITECTURE
 
 services:
+  browser:
+    profiles: [tools]
+    build: {context: ./lab/tools, dockerfile: browser.Dockerfile}
+    networks: [backend_network]
+    volumes: ["./lab:/lab:ro"]
+    shm_size: 1gb
+
+  storefront:
+    profiles: [microservices]
+    image: nginx:1.28-alpine
+    ports: ["127.0.0.1:8080:80"]
+    networks: [backend_network]
+    volumes:
+      - ./lab/web:/usr/share/nginx/html:ro
+      - ./lab/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      user-service: {condition: service_healthy}
+      product-service: {condition: service_healthy}
+      order-service: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      retries: 10
+
+  seed:
+    profiles: [tools]
+    image: python:3.12-alpine
+    networks: [backend_network]
+    volumes: ["./lab:/lab:ro"]
+    command: ["python", "/lab/seed.py"]
+
+  jmeter:
+    profiles: [tools]
+    build: {context: ./lab/tools, target: jmeter}
+    networks: [backend_network]
+    working_dir: /lab
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      HOME: /tmp
+    volumes: ["./lab:/lab"]
+
+  perfmon:
+    profiles: [perfmon]
+    build: {context: ./lab/tools, target: perfmon}
+    networks: [backend_network]
+    ports: ["127.0.0.1:4444:4444"]
+
   # ------------------------------------------------------------------ data
   postgres:
     image: postgres:17-alpine
@@ -54,7 +103,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -73,7 +122,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
     ports:
-      - "5050:80"
+      - "127.0.0.1:5050:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
     networks:
@@ -102,7 +151,7 @@ services:
       <<: *app-env
       ARCHITECTURE: monolith
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     networks:
       - backend_network
     logging: *app-logging
@@ -136,8 +185,8 @@ services:
       <<: *app-env
       ARCHITECTURE: microservices
     ports:
-      - "8081:8081"   # REST
-      - "9091:9091"   # gRPC
+      - "127.0.0.1:8081:8081"   # REST
+      - "127.0.0.1:9091:9091"   # gRPC
     networks:
       - backend_network
     logging: *app-logging
@@ -171,8 +220,8 @@ services:
       <<: *app-env
       ARCHITECTURE: microservices
     ports:
-      - "8082:8082"   # REST
-      - "9092:9092"   # gRPC
+      - "127.0.0.1:8082:8082"   # REST
+      - "127.0.0.1:9092:9092"   # gRPC
     networks:
       - backend_network
     logging: *app-logging
@@ -209,8 +258,8 @@ services:
       USER_GRPC_TARGET: user-service:9091
       PRODUCT_GRPC_TARGET: product-service:9092
     ports:
-      - "8083:8083"   # REST
-      - "9093:9093"   # gRPC
+      - "127.0.0.1:8083:8083"   # REST
+      - "127.0.0.1:9093:9093"   # gRPC
     networks:
       - backend_network
     logging: *app-logging
@@ -247,7 +296,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - prometheus_data:/prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     networks:
       - backend_network
 
@@ -259,7 +308,7 @@ services:
     volumes:
       - loki_data:/loki
     ports:
-      - "3100:3100"
+      - "127.0.0.1:3100:3100"
     networks:
       - backend_network
 
@@ -272,9 +321,9 @@ services:
       - ./monitoring/fluent-bit/parsers.conf:/fluent-bit/etc/parsers.conf:ro
       - ./monitoring/fluent-bit/normalize.lua:/fluent-bit/etc/normalize.lua:ro
     ports:
-      - "24224:24224"       # forward input used by the docker logging driver
-      - "24224:24224/udp"
-      - "2020:2020"         # fluent-bit metrics
+      - "127.0.0.1:24224:24224"       # forward input used by the docker logging driver
+      - "127.0.0.1:24224:24224/udp"
+      - "127.0.0.1:2020:2020"         # fluent-bit metrics
     networks:
       - backend_network
     depends_on:
@@ -293,7 +342,7 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
     ports:
-      - "9100:9100"
+      - "127.0.0.1:9100:9100"
     networks:
       - backend_network
 
@@ -306,16 +355,13 @@ services:
       - --docker_only=true
       - --housekeeping_interval=5s
       - --store_container_labels=false
-    devices:
-      - /dev/kmsg
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
-      - /dev/disk/:/dev/disk:ro
     ports:
-      - "8088:8080"
+      - "127.0.0.1:8088:8080"
     networks:
       - backend_network
 
@@ -333,7 +379,7 @@ services:
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana_data:/var/lib/grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     networks:
       - backend_network
     depends_on:

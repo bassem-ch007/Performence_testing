@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0;color:#192823;background:#faf9f5;font:16px system-ui,sans-serif}
+.wrap{width:min(1110px,92%);margin:auto}
+header{border-bottom:1px solid #dadcd4}
+header div,section,form,.row{display:flex;align-items:center;gap:12px}
+header div{height:80px}
+strong{font-size:30px;letter-spacing:-1.8px}
+i{font-style:normal;color:#ca4825}
+header span{border-left:1px solid #ccc;padding-left:16px;color:#53615c}
+button,input{font:inherit;border:0;border-radius:10px;padding:12px 17px}
+button{background:#193d33;color:white;cursor:pointer;font-weight:600}
+button:hover{background:#30594b}
+button:disabled{opacity:.55;cursor:wait}
+#cart{margin-left:auto}
+b{margin-left:6px;background:#e7f79a;color:#172b26;border-radius:20px;padding:2px 8px}
+section{display:grid;grid-template-columns:1fr auto;align-items:end;margin:52px 0 26px;gap:5px}
+small{font-weight:700;font-size:12px;letter-spacing:1.5px;color:#53615c;grid-column:1/-1}
+h1{font-size:clamp(38px,5vw,62px);letter-spacing:-.06em;margin:0;line-height:1.1}
+form{gap:6px}
+input{border:1px solid #d9ddd5;min-width:0;flex:1}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px 20px;padding-bottom:50px}
+.card{color:inherit;background:transparent;text-align:left;font-weight:400;padding:0;max-width:550px}
+.art{display:grid;place-items:center;height:214px;border-radius:16px;margin-bottom:14px;overflow:hidden}
+svg{height:95%;max-width:95%;filter:drop-shadow(3px 9px 6px #17211830);transition:transform .2s}
+.card:hover svg{transform:scale(1.06)}
+.row{justify-content:space-between;flex-wrap:wrap;margin:8px 0}
+h2,h3{margin:8px 0;letter-spacing:-.04em}
+h3{font-size:22px}
+dialog{width:min(460px,94%);border:0;border-radius:18px;padding:24px;color:inherit}
+dialog::backdrop{background:#13241dd0}
+#close{position:absolute;right:13px;top:13px;font-size:24px;line-height:1;padding:8px 13px;z-index:1}
+#error,#notice{color:#a63618}
+p:empty{display:none}
+#body>.row{border-bottom:1px solid #ddd;padding:10px 0}
+#body>button{width:100%;margin-top:16px}
+@media(max-width:760px){section{display:block;margin:28px 0}form{margin-top:20px}header span{display:none}button,input{padding:11px}#grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}}

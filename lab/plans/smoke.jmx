@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+<hashTree>
+<TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Local readiness">
+  <elementProp name="TestPlan.user_defined_variables" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+</TestPlan>
+<hashTree>
+<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="One visitor">
+  <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+  <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">
+    <stringProp name="LoopController.loops">1</stringProp>
+  </elementProp>
+  <stringProp name="ThreadGroup.num_threads">1</stringProp>
+  <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+</ThreadGroup>
+<hashTree>
+  <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Home">
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+    <stringProp name="HTTPSampler.domain">storefront</stringProp>
+    <stringProp name="HTTPSampler.port">80</stringProp>
+    <stringProp name="HTTPSampler.path">/</stringProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <stringProp name="HTTPSampler.protocol">http</stringProp>
+    <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+    <stringProp name="HTTPSampler.response_timeout">10000</stringProp>
+  </HTTPSamplerProxy>
+  <hashTree/>
+  <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Customers">
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+    <stringProp name="HTTPSampler.domain">storefront</stringProp>
+    <stringProp name="HTTPSampler.port">80</stringProp>
+    <stringProp name="HTTPSampler.path">/api/v1/users</stringProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <stringProp name="HTTPSampler.protocol">http</stringProp>
+    <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+    <stringProp name="HTTPSampler.response_timeout">10000</stringProp>
+  </HTTPSamplerProxy>
+  <hashTree/>
+  <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Products">
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+    <stringProp name="HTTPSampler.domain">storefront</stringProp>
+    <stringProp name="HTTPSampler.port">80</stringProp>
+    <stringProp name="HTTPSampler.path">/api/v1/products</stringProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <stringProp name="HTTPSampler.protocol">http</stringProp>
+    <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+    <stringProp name="HTTPSampler.response_timeout">10000</stringProp>
+  </HTTPSamplerProxy>
+  <hashTree/>
+  <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Orders health">
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+    <stringProp name="HTTPSampler.domain">order-service</stringProp>
+    <stringProp name="HTTPSampler.port">8083</stringProp>
+    <stringProp name="HTTPSampler.path">/actuator/health</stringProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <stringProp name="HTTPSampler.protocol">http</stringProp>
+    <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+    <stringProp name="HTTPSampler.response_timeout">10000</stringProp>
+  </HTTPSamplerProxy>
+  <hashTree/>
+</hashTree></hashTree></hashTree></jmeterTestPlan>
