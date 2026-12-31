@@ -38,7 +38,7 @@
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
             <collectionProp name="Arguments.arguments" />
           </elementProp>
-          <stringProp name="HTTPSampler.domain">localhost</stringProp>
+          <stringProp name="HTTPSampler.domain">product-service</stringProp>
           <stringProp name="HTTPSampler.port">8082</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
           <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
@@ -92,22 +92,22 @@
           <stringProp name="filename" />
           <collectionProp name="metricConnections">
             <collectionProp name="0">
-              <stringProp name="0">localhost</stringProp>
+              <stringProp name="0">perfmon</stringProp>
               <stringProp name="1">4444</stringProp>
               <stringProp name="2">CPU</stringProp>
               <stringProp name="3" />
             </collectionProp>
             <collectionProp name="1">
-              <stringProp name="0">localhost</stringProp>
+              <stringProp name="0">perfmon</stringProp>
               <stringProp name="1">4444</stringProp>
               <stringProp name="2">Memory</stringProp>
               <stringProp name="3" />
             </collectionProp>
             <collectionProp name="2">
-              <stringProp name="0">localhost</stringProp>
+              <stringProp name="0">perfmon</stringProp>
               <stringProp name="1">4444</stringProp>
               <stringProp name="2">Disks I/O</stringProp>
-              <stringProp name="3">fs=C\:</stringProp>
+              <stringProp name="3">fs=/</stringProp>
             </collectionProp>
           </collectionProp>
         </kg.apc.jmeter.perfmon.PerfMonCollector>

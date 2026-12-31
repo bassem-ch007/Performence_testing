@@ -91,7 +91,7 @@ services:
     profiles: [perfmon]
     build: {context: ./lab/tools, target: perfmon}
     networks: [backend_network]
-    ports: ["127.0.0.1:4444:4444"]
+    expose: ["4444"]
 
   # ------------------------------------------------------------------ data
   postgres:

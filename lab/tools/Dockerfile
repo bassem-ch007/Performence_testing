@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl unzip ca-c
 FROM base AS perfmon
 WORKDIR /agent
 RUN curl -fsSL --retry 3 https://github.com/undera/perfmon-agent/releases/download/2.2.3/ServerAgent-2.2.3.zip -o agent.zip && unzip -q agent.zip
-ENTRYPOINT ["sh","startAgent.sh","--udp-port","0","--tcp-port","4444"]
+ENTRYPOINT ["bash","startAgent.sh","--no-exec","--udp-port","0","--tcp-port","4444"]
 
 FROM base AS jmeter
 WORKDIR /opt

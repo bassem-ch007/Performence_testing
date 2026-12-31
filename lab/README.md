@@ -23,9 +23,15 @@ Open http://localhost:8080 on Windows. Search for Halo, open Halo 01, add it, re
 | Products | localhost:8082 | product-service:8082 |
 | Cart and orders | localhost:8083 | order-service:8083 |
 | PostgreSQL | localhost:5432 | postgres:5432 |
-| Optional PerfMon | localhost:4444 | perfmon:4444 |
+| Optional PerfMon | Internal only | perfmon:4444 |
 
-Grafana is on http://localhost:3000, Prometheus on http://localhost:9090, pgAdmin on http://localhost:5050 and cAdvisor on http://localhost:8088. Check Prometheus targets and the Grafana Microservices dashboard before measurement. Docker Desktop runs Linux in a VM. Linux metrics describe the VM or containers. They cannot establish Windows drive C usage. The legacy PerfMon agent may lack some counters. Start it separately with `bash lab/run perfmon` and verify its logs before TP2. For Windows-specific counters use a Windows agent and host.docker.internal from the container.
+Grafana is on http://localhost:3000, Prometheus on http://localhost:9090, pgAdmin on http://localhost:5050 and cAdvisor on http://localhost:8088. Check Prometheus targets and the Grafana Microservices dashboard before measurement. Docker Desktop runs Linux in a VM. Linux metrics describe the VM or containers. They cannot establish Windows drive C usage. The legacy PerfMon agent may lack some counters. The TP2 launcher starts the agent on the internal Compose network and also records Docker stats.
+
+## TP2 from WSL
+
+With the workshop stack running, use `python3 lab/tp2.py`. The CLI runs one read-only catalogue request per arrival. The Free-Form Arrivals group schedules 200 to 500 arrivals/minute in two minutes, five minutes at 500, then two minutes back to 200. AutoStop is configured for errors above 5% for 10 seconds. These rates describe arrivals, not concurrent users.
+
+Configuration and measured results appear in the terminal and in the ZIP under lab/results. The JMX, JTL and available monitoring data are included. PerfMon targets Linux CPU, memory and root filesystem I/O. Docker stats covers product-service and postgres separately. Neither measures Windows C:. No Windows Java, GUI or external agent is required.
 
 ## Campaigns
 
